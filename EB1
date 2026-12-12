@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RED AI (RAI) - Plataforma Educativa Inteligente</title>
+    <!-- Tailwind CSS para diseño moderno, responsivo y limpio -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --font-scale: 1;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            font-size: calc(16px * var(--font-scale));
+            background-color: #f0f4f8;
+            color: #0f172a;
+            transition: font-size 0.2s ease-in-out;
+        }
+        /* Modo Fuente Grande para Accesibilidad */
+        body.large-font {
+            --font-scale: 1.18;
+        }
+        /* Animaciones suaves de transición entre pantallas */
+        .screen-fade {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Estilo de botones principales con relieve sutil */
+        .btn-action {
+            transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px -4px rgba(14, 116, 144, 0.25);
+        }
+        .btn-action:active {
+            transform: translateY(0);
+        }
+        /* Scrollbar personalizado para listas y lecturas */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #e2e8f0;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-3 sm:p-5 md:p-6 select-none">
+
+    <!-- ==================== CABECERA SUPERIOR (PERSISTENTE CON VARIACIONES) ==================== -->
+    <header class="w-full max-w-7xl mx-auto flex flex-wrap justify-between items-start gap-4 mb-4">
+        
+        <!-- ESQUINA SUPERIOR IZQUIERDA -->
+        <div id="top-left-container" class="flex flex-col items-start">
+            <!-- Estado Pantalla 1: Inicio de Sesión + Logo RAI -->
+            <div id="header-login-state" class="flex flex-col items-start gap-2">
+                <span data-i18n="loginTitle" class="text-lg sm:text-xl font-extrabold text-slate-800 tracking-tight bg-white px-4 py-1.5 rounded-xl shadow-sm border border-slate-200">
+                    Inicio de Sesión
+                </span>
+                <!-- Logo Circular/Moderno RAI -->
+                <div class="flex items-center gap-2.5 bg-gradient-to-br from-blue-900 via-blue-800 to-cyan-600 text-white px-4 py-2.5 rounded-2xl shadow-md border border-cyan-400/30">
+                    <div class="w-9 h-9 rounded-full bg-white/15 backdrop-blur-sm flex items-center justify-center font-black text-base tracking-wider border border-white/40">
+                        RAI
+                    </div>
+                    <div class="flex flex-col leading-none">
+                        <span class="font-extrabold text-sm tracking-widest">RAI</span>
+                        <span class="text-[10px] text-cyan-200 font-medium">CORE AI</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Estado Pantalla 2 y 3: Sesión Iniciada + Barra de Progreso de Nivel -->
+            <div id="header-student-state" class="hidden flex-col items-start bg-white px-4 py-3 rounded-2xl shadow-sm border border-slate-200 min-w-[250px] sm:min-w-[300px]">
+                <div class="flex items-center justify-between w-full gap-3 mb-1.5">
+                    <span class="text-sm sm:text-base font-bold text-blue-950">
+                        <span data-i18n="sessionStarted">Sesión Iniciada: Estudiante</span>
+                        <span class="ml-1 inline-flex items-center px-2 py-0.5 rounded-md text-xs font-extrabold bg-cyan-100 text-cyan-800 border border-cyan-300">
+                            Lv 7
+                        </span>
+                    </span>
+                </div>
+                <!-- Barra de progreso hacia el siguiente nivel -->
+                <div class="w-full">
+                    <div class="flex justify-between text-[11px] font-semibold text-slate-500 mb-1">
+                        <span data-i18n="nextLevelProgress">Progreso a Lv 8</span>
+                        <span class="text-cyan-700 font-bold">65% (650 / 1000 XP)</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden p-0.5">
+                        <div class="h-full bg-gradient-to-r from-blue-700 to-cyan-500 rounded-full transition-all duration-500" style="width: 65%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ESQUINA SUPERIOR DERECHA: Botón Audio + Logo RED AI -->
+        <div class="flex items-center gap-3 ml-auto">
+            <!-- Botón pequeño con Bocina y texto "Audio" debajo -->
+            <button id="btn-audio" onclick="toggleAudio()" title="Activar/Desactivar Audio Asistido"
+                class="btn-action flex flex-col items-center justify-center bg-white hover:bg-cyan-50 text-slate-700 border border-slate-300 rounded-xl px-3 py-1.5 shadow-sm min-w-[60px]">
+                <svg id="icon-audio-on" class="w-5 h-5 text-cyan-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"></path>
+                </svg>
+                <svg id="icon-audio-off" class="w-5 h-5 text-slate-400 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"></path>
+                </svg>
+                <span data-i18n="audioLabel" class="text-[11px] font-bold mt-0.5 tracking-tight">Audio</span>
+            </button>
+
+            <!-- Logo pequeño RED AI -->
+            <div class="flex items-center gap-2 bg-slate-900 text-white px-3.5 py-2 rounded-xl shadow-sm border border-slate-700">
+                <div class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse"></div>
+                <span class="font-extrabold text-sm sm:text-base tracking-wider">RED <span class="text-cyan-400">AI</span></span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== CONTENIDO CENTRAL PRINCIPAL ==================== -->
+    <main class="w-full max-w-7xl mx-auto flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start my-1">
+
+        <!-- COLUMNA PRINCIPAL IZQUIERDA / CENTRO (9 columnas en escritorio) -->
+        <section class="lg:col-span-9 w-full flex flex-col justify-center">
+
+            <!-- ==================== PANTALLA 1: INICIO DE SESIÓN ==================== -->
+            <div id="screen-1" class="screen-fade bg-white/90 backdrop-blur-md rounded-3xl shadow-lg border border-slate-200/80 p-6 sm:p-10 flex flex-col items-center justify-center min-h-[430px]">
+                <div class="text-center mb-7">
+                    <span class="inline-block px-3 py-1 rounded-full bg-blue-50 text-blue-800 text-xs font-bold uppercase tracking-wider border border-blue-200 mb-2">
+                        Plataforma Académica Inteligente
+                    </span>
+                    <h1 data-i18n="welcomeHeading" class="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                        Seleccione su Perfil de Acceso
+                    </h1>
+                </div>
+
+                <!-- 4 Botones medianamente grandes apilados verticalmente uno debajo del otro -->
+                <div class="w-full max-w-sm flex flex-col gap-3.5">
+                    <button onclick="handleRoleAction('DOCENTE')" class="btn-action w-full py-3.5 px-6 rounded-2xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-base sm:text-lg tracking-wide shadow-md flex items-center justify-between border border-slate-700">
+                        <span data-i18n="btnTeacher">DOCENTE</span>
+                        <span class="text-xs bg-white/15 px-2.5 py-1 rounded-lg font-medium">Acceso</span>
+                    </button>
+
+                    <button onclick="goToScreen(2)" class="btn-action w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-blue-700 to-cyan-600 hover:from-blue-800 hover:to-cyan-700 text-white font-extrabold text-base sm:text-lg tracking-wide shadow-md flex items-center justify-between border border-cyan-400/40 ring-2 ring-cyan-500/20">
+                        <span data-i18n="btnStudent">ALUMNO</span>
+                        <span class="text-xs bg-white/20 px-2.5 py-1 rounded-lg font-semibold">Entrar →</span>
+                    </button>
+
+                    <button onclick="toggleChatModal(true)" class="btn-action w-full py-3.5 px-6 rounded-2xl bg-cyan-50 hover:bg-cyan-100 text-cyan-950 font-bold text-base sm:text-lg tracking-wide shadow-sm flex items-center justify-between border border-cyan-300">
+                        <span data-i18n="btnAiSupport">APOYO IA</span>
+                        <span class="text-xs bg-cyan-200/80 text-cyan-900 px-2.5 py-1 rounded-lg font-bold">RAI</span>
+                    </button>
+
+                    <button onclick="handleRoleAction('SALIR')" class="btn-action w-full py-3.5 px-6 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-800 font-bold text-base sm:text-lg tracking-wide shadow-sm flex items-center justify-between border border-rose-200">
+                        <span data-i18n="btnExit">SALIR</span>
+                        <span class="text-xs bg-rose-200/70 text-rose-900 px-2.5 py-1 rounded-lg font-semibold">✕</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ==================== PANTALLA 2: PANEL DEL ALUMNO ==================== -->
+            <div id="screen-2" class="hidden screen-fade bg-white rounded-3xl shadow-lg border border-slate-200 p-5 sm:p-7 flex flex-col gap-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <h2 data-i18n="scheduledSessionsTitle" class="text-xl sm:text-2xl font-extrabold text-blue-950 flex items-center gap-2">
+                        <span class="w-2.5 h-6 bg-cyan-500 rounded-full inline-block"></span>
+                        Sesiones Programadas
+                    </h2>
+                    <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+                        Semana Académica Actual • 7x5
+                    </span>
+                </div>
+
+                <!-- Cuadrícula / Tabla de 7 columnas x 5 filas (Fila 1: Lunes a Domingo + 4 filas de sesiones) -->
+                <div class="w-full overflow-x-auto rounded-2xl border border-slate-300 shadow-sm">
+                    <table class="w-full min-w-[680px] border-collapse text-center text-xs sm:text-sm">
+                        <thead>
+                            <tr class="bg-blue-950 text-white font-bold">
+                                <th class="py-2.5 px-2 border-r border-blue-800 w-1/7">Lunes</th>
+                                <th class="py-2.5 px-2 border-r border-blue-800 w-1/7">Martes</th>
+                                <th class="py-2.5 px-2 border-r border-blue-800 w-1/7">Miércoles</th>
+                                <th class="py-2.5 px-2 border-r border-blue-800 w-1/7">Jueves</th>
+                                <th class="py-2.5 px-2 border-r border-blue-800 w-1/7">Viernes</th>
+                                <th class="py-2.5 px-2 border-r border-blue-800 w-1/7 bg-blue-900">Sábado</th>
+                                <th class="py-2.5 px-2 w-1/7 bg-blue-900">Domingo</th>
+                            </tr>
+                        </thead>
+                        <tbody id="schedule-table-full" class="divide-y divide-slate-200 bg-white">
+                            <!-- Fila 2 (Bloque 1) -->
+                            <tr>
+                                <td class="p-2 border-r border-slate-200 bg-blue-50/60">
+                                    <div class="font-bold text-blue-900">Matemáticas</div>
+                                    <div class="text-[11px] text-slate-500">08:00 - 09:30</div>
+                                </td>
+                                <td class="p-2 border-r border-slate-200">
+                                    <div class="font-bold text-slate-800">Física II</div>
+                                    <div class="text-[11px] text-slate-500">08:30 - 10:00</div>
+                                </td>
+                                <td class="p-2 border-r border-slate-200 bg-blue-50/60">
+                                    <div class="font-bold text-blue-900">Matemáticas</div>
+                                    <div class="text-[11px] text-slate-500">08:00 - 09:30</div>
+                                </td>
+                                <td class="p-2 border-r border-slate-200">
+                                    <div class="font-bold text-slate-800">Programación</div>
+                                    <div class="text-[11px] text-slate-500">09:00 - 10:30</div>
+                                </td>
+                                <td class="p-2 border-r border-slate-200 bg-cyan-50/60">
+                                    <div class="font-bold text-cyan-900">Tutoría IA</div>
+                                    <div class="text-[11px] text-slate-500">08:00 - 09:00</div>
+                                </td>
+                                <td class="p-2 border-r border-slate-200 bg-slate-50">
+                                    <div class="font-semibold text-slate-600">Taller Lab</div>
+                                    <div class="text-[11px] text-slate-400">10:00 - 11:30</div>
+                                </td>
+                                <td class="p-2 bg-slate-50 text-slate-400 italic text-xs">Libre</td>
+                            </tr>
+                            <!-- Fila 3 (Bloque 2) -->
+                            <tr>
+                                <td class="p-2 border-r border-slate-200">
+                                    <div class="font-bold text-slate-800">Algoritmos</div>
+                                    <div class="text-[11px] text-slate-500">10:00 - 11:30</div>
+                                </td>
+                                <td class="p-2 border-r border-slate-200 bg-cyan-50/60">
+                                    <div class="font-bold text-cyan-900">Redes IA</div>
+                                    <div class="text-[11px] text-slate-500">10:30 - 12:00</div>
+                                </td>
+                                <td class="p-2 border-r border-slate-200">
+                                    <div class="font-bold text-slate-800">Física II</div>
+                                    <div class="text-[11px] text-slate-500">10:00 - 11:30</div>
+                                </td>
+                                <td class="p-2 border-r border-slate-200 bg-blue-50/60">
+                                    <div class="font-bold text-blue-900">Base de Datos</div>
+                                    <div class="text-[11px] text-slate-500">11:00 - 12:30</div>
+                                </td>
+                                <td class="p-2 border-r border-slate-200">
+                                    <div class="font-bold text-slate-800">Programación</div>
+                                    <div class="text-[11px] text-slate-500">10:00 - 11:30</div>
+                                </td>
+                                <td class="p-2 border-r border-slate-200 bg-slate-50 text-slate-400 italic text-xs">Repaso</td>
+                                <td class="p-2 bg-slate-50 text-slate-400 italic text-xs">Libre</td>
+                            </tr>
+                            <!-- Fila 4 (Bloque 3) -->
+                            <tr>
+                                <td class="p-2 border-r border-slate-200 bg-cyan-50/60">
+                                    <div class="font-bold text-cyan-900">Inglés Técnico</div>
+                                    <div class="text-[11px] text-slate-500">14:00 - 15:30</div>
+                                </td>
+                                <td class="p-2 border-r border-slate-200">
+                                    <div class="font-bold text-slate-800">Algoritmos</div>
+                                    <div class="text-[11px] text-slate-500">14:00 - 15:30</div>
+                                </td>
+                                <td class="p-2 border-r border-slate-200 bg-cyan-50/60">
+                                    <div class="font-bold text-cyan-900">Tutoría IA</div>
+                                    <div class="text-[11px] text-slate-500">15:00 - 16:00</div>
+                                </td>
+                                <td class="p-2 border-r border-slate-200">
+                                    <div class="font-bold text-slate-800">Inglés Técnico</div>
+                                    <div class="text-[11px] text-slate-500">14:00 - 15:30</div>
+                                </td>
+                                <td class="p-2 border-r border-slate-200 bg-blue-50/60">
+                                    <div class="font-bold text-blue-900">Proyecto RAI</div>
+                                    <div class="text-[11px] text-slate-500">14:30 - 16:00</div>
+                                </td>
+                                <td class="p-2 border-r border-slate-200 bg-slate-50 text-slate-400 italic text-xs">Libre</td>
+                                <td class="p-2 bg-slate-50 text-slate-400 italic text-xs">Libre</td>
+                            </tr>
+                            <!-- Fila 5 (Bloque 4) -->
+                            <tr>
+                                <td class="p-2 border-r border-slate-200">
+                                    <div class="font-semibold text-slate-700">Práctica Guiada</div>
+                                    <div class="text-[11px] text-slate-500">16:30 - 17:30</div>
+                                </td>
+                                <td class="p-2 border-r border-slate-200 bg-slate-50 text-slate-400 italic text-xs">Estudio</td>
+                                <td class="p-2 border-r border-slate-200">
+                                    <div class="font-semibold text-slate-700">Foro Debate</div>
+                                    <div class="text-[11px] text-slate-500">17:00 - 18:00</div>
+                                </td>
+                                <td class="p-2 border-r border-slate-200 bg-slate-50 text-slate-400 italic text-xs">Estudio</td>
+                                <td class="p-2 border-r border-slate-200">
+                                    <div class="font-semibold text-cyan-800">Quiz Semanal</div>
+                                    <div class="text-[11px] text-slate-500">17:00 - 17:45</div>
+                                </td>
+                                <td class="p-2 border-r border-slate-200 bg-slate-50 text-slate-400 italic text-xs">Libre</td>
+                                <td class="p-2 bg-slate-50">
+                                    <div class="font-semibold text-blue-800">Planificación</div>
+                                    <div class="text-[11px] text-slate-500">18:00 - 18:30</div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- 6 Botones apilados verticalmente en el orden exacto especificado -->
+                <div class="w-full max-w-md mx-auto flex flex-col gap-2.5 pt-1">
+                    <button onclick="goToScreen(3)" class="btn-action w-full py-3 px-5 rounded-xl bg-gradient-to-r from-blue-700 to-cyan-600 text-white font-bold text-sm sm:text-base shadow-sm flex items-center justify-between">
+                        <span data-i18n="btnOnlineMaterial">REVISIÓN MATERIAL LÍNEA</span>
+                        <span>→</span>
+                    </button>
+                    <button onclick="showToast('Descargando paquete completo de material académico (PDF/ZIP)...')" class="btn-action w-full py-2.5 px-5 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 font-bold text-sm sm:text-base border border-slate-300 flex items-center justify-between">
+                        <span data-i18n="btnDownloadMaterial">DESCARGA MATERIAL</span>
+                        <span class="text-xs text-blue-700 font-extrabold">↓</span>
+                    </button>
+                    <button onclick="showToast('Horario verificado: Sin conflictos registrados esta semana.')" class="btn-action w-full py-2.5 px-5 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 font-bold text-sm sm:text-base border border-slate-300 flex items-center justify-between">
+                        <span data-i18n="btnCheckSchedule">REVISIÓN HORARIO</span>
+                        <span class="text-xs text-slate-500">🕒</span>
+                    </button>
+                    <button onclick="showToast('Solicitud de cambio de horario habilitada para el ciclo actual.')" class="btn-action w-full py-2.5 px-5 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 font-bold text-sm sm:text-base border border-slate-300 flex items-center justify-between">
+                        <span data-i18n="btnChangeSchedule">CAMBIO HORARIO</span>
+                        <span class="text-xs text-slate-500">⇄</span>
+                    </button>
+                    <button onclick="toggleChatModal(true)" class="btn-action w-full py-2.5 px-5 rounded-xl bg-cyan-50 hover:bg-cyan-100 text-cyan-950 font-bold text-sm sm:text-base border border-cyan-300 flex items-center justify-between">
+                        <span data-i18n="btnSupport">SOPORTE</span>
+                        <span class="text-xs bg-cyan-200 px-2 py-0.5 rounded font-bold">RAI</span>
+                    </button>
+                    <button onclick="goToScreen(1)" class="btn-action w-full py-2.5 px-5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 font-bold text-sm sm:text-base border border-rose-200 flex items-center justify-between">
+                        <span data-i18n="btnExit">SALIR</span>
+                        <span class="text-xs font-bold">↩</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ==================== PANTALLA 3: REVISIÓN DE MATERIAL EN LÍNEA ==================== -->
+            <div id="screen-3" class="hidden screen-fade bg-white rounded-3xl shadow-lg border border-slate-200 p-5 sm:p-7 flex flex-col gap-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <h2 data-i18n="onlineMaterialTitle" class="text-xl sm:text-2xl font-extrabold text-blue-950 flex items-center gap-2">
+                        <span class="w-2.5 h-6 bg-blue-600 rounded-full inline-block"></span>
+                        Revisión Material Línea
+                    </h2>
+                    <span id="week-badge" class="text-xs font-extrabold text-cyan-900 bg-cyan-100 border border-cyan-300 px-3 py-1 rounded-full">
+                        Semana 4 de 12
+                    </span>
+                </div>
+
+                <!-- Área central dividida en dos columnas: Izquierda (Material) y Derecha (Tabla compacta 7x5) -->
+                <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+                    
+                    <!-- Columna Izquierda: Recuadro amplio con texto educativo -->
+                    <div class="xl:col-span-7 flex flex-col gap-4">
+                        <div class="bg-slate-50 border border-slate-300 rounded-2xl p-4 sm:p-5 shadow-inner min-h-[260px] flex flex-col justify-between">
+                            <div>
+                                <h3 id="material-title" class="text-base sm:text-lg font-extrabold text-blue-900 mb-2">
+                                    Unidad 4: Fundamentos de Redes Neuronales y Aprendizaje Supervisado
+                                </h3>
+                                <div id="material-content" class="text-sm text-slate-700 leading-relaxed space-y-3">
+                                    <p>
+                                        En esta sesión analizaremos cómo los modelos de Inteligencia Artificial procesan patrones complejos mediante capas ocultas y funciones de activación no lineales (ReLU, Sigmoide y Softmax).
+                                    </p>
+                                    <p>
+                                        <strong>Puntos clave de estudio:</strong><br>
+                                        1. Propagación hacia adelante (Forward Propagation) y cálculo de pérdida.<br>
+                                        2. Ajuste de pesos sinápticos mediante descenso de gradiente y retropropagación.<br>
+                                        3. Prevención del sobreajuste (Overfitting) utilizando validación cruzada y regularización.
+                                    </p>
+                                    <p class="text-xs text-slate-500 bg-white p-2.5 rounded-xl border border-slate-200">
+                                        💡 <strong>Actividad sugerida:</strong> Completa el laboratorio práctico antes del viernes para sumar +150 XP hacia el Nivel 8.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 5 Botones debajo del cuadro de texto -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <button onclick="changeWeek(-1)" class="btn-action py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 font-bold text-xs sm:text-sm border border-slate-300 flex items-center justify-center gap-2">
+                                <span>←</span>
+                                <span data-i18n="btnPrevWeek">MATERIAL SEM ANTERIOR</span>
+                            </button>
+                            <button onclick="changeWeek(1)" class="btn-action py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 font-bold text-xs sm:text-sm border border-slate-300 flex items-center justify-center gap-2">
+                                <span data-i18n="btnNextWeek">MATERIAL SEM POSTERIOR</span>
+                                <span>→</span>
+                            </button>
+                            <button onclick="downloadCurrentMaterial()" class="btn-action sm:col-span-2 py-2.5 px-4 rounded-xl bg-gradient-to-r from-blue-700 to-cyan-600 text-white font-bold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2">
+                                <span>↓</span>
+                                <span data-i18n="btnMaterialDownload">MATERIAL DESCARGA</span>
+                            </button>
+                            <button onclick="goToScreen(2)" class="btn-action py-2.5 px-4 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-xs sm:text-sm border border-amber-300 flex items-center justify-center gap-2">
+                                <span>↩</span>
+                                <span data-i18n="btnExit">SALIR</span>
+                            </button>
+                            <button onclick="goToScreen(1)" class="btn-action py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 font-bold text-xs sm:text-sm border border-rose-200 flex items-center justify-center gap-2">
+                                <span>⏻</span>
+                                <span data-i18n="btnLogout">CERRAR SESIÓN</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Columna Derecha: Tabla de Sesiones Programadas (7x5) versión compacta/pequeña -->
+                    <div class="xl:col-span-5 flex flex-col gap-2 bg-slate-50/80 p-3 rounded-2xl border border-slate-200">
+                        <div class="flex items-center justify-between">
+                            <span data-i18n="scheduledSessionsTitle" class="text-xs font-extrabold text-blue-950 uppercase tracking-wider">
+                                Sesiones Programadas
+                            </span>
+                            <span class="text-[10px] text-slate-500 font-semibold">Vista Compacta</span>
+                        </div>
+                        <div class="w-full overflow-x-auto rounded-xl border border-slate-300 bg-white">
+                            <table class="w-full min-w-[340px] border-collapse text-center text-[10px]">
+                                <thead>
+                                    <tr class="bg-blue-950 text-white font-bold">
+                                        <th class="py-1.5 px-1 border-r border-blue-800">Lun</th>
+                                        <th class="py-1.5 px-1 border-r border-blue-800">Mar</th>
+                                        <th class="py-1.5 px-1 border-r border-blue-800">Mié</th>
+                                        <th class="py-1.5 px-1 border-r border-blue-800">Jue</th>
+                                        <th class="py-1.5 px-1 border-r border-blue-800">Vie</th>
+                                        <th class="py-1.5 px-1 border-r border-blue-800 bg-blue-900">Sáb</th>
+                                        <th class="py-1.5 px-1 bg-blue-900">Dom</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200">
+                                    <tr>
+                                        <td class="p-1 border-r border-slate-200 bg-blue-50/60 font-semibold text-blue-900">Mat<br><span class="text-[9px] text-slate-500">08:00</span></td>
+                                        <td class="p-1 border-r border-slate-200 font-semibold">Fís<br><span class="text-[9px] text-slate-500">08:30</span></td>
+                                        <td class="p-1 border-r border-slate-200 bg-blue-50/60 font-semibold text-blue-900">Mat<br><span class="text-[9px] text-slate-500">08:00</span></td>
+                                        <td class="p-1 border-r border-slate-200 font-semibold">Prog<br><span class="text-[9px] text-slate-500">09:00</span></td>
+                                        <td class="p-1 border-r border-slate-200 bg-cyan-50/60 font-semibold text-cyan-900">IA<br><span class="text-[9px] text-slate-500">08:00</span></td>
+                                        <td class="p-1 border-r border-slate-200 bg-slate-50">Lab<br><span class="text-[9px] text-slate-400">10:00</span></td>
+                                        <td class="p-1 bg-slate-50 text-slate-400">-</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-1 border-r border-slate-200 font-semibold">Alg<br><span class="text-[9px] text-slate-500">10:00</span></td>
+                                        <td class="p-1 border-r border-slate-200 bg-cyan-50/60 font-semibold text-cyan-900">Red<br><span class="text-[9px] text-slate-500">10:30</span></td>
+                                        <td class="p-1 border-r border-slate-200 font-semibold">Fís<br><span class="text-[9px] text-slate-500">10:00</span></td>
+                                        <td class="p-1 border-r border-slate-200 bg-blue-50/60 font-semibold text-blue-900">BD<br><span class="text-[9px] text-slate-500">11:00</span></td>
+                                        <td class="p-1 border-r border-slate-200 font-semibold">Prog<br><span class="text-[9px] text-slate-500">10:00</span></td>
+                                        <td class="p-1 border-r border-slate-200 bg-slate-50 text-slate-400">Rep</td>
+                                        <td class="p-1 bg-slate-50 text-slate-400">-</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-1 border-r border-slate-200 bg-cyan-50/60 font-semibold text-cyan-900">Ing<br><span class="text-[9px] text-slate-500">14:00</span></td>
+                                        <td class="p-1 border-r border-slate-200 font-semibold">Alg<br><span class="text-[9px] text-slate-500">14:00</span></td>
+                                        <td class="p-1 border-r border-slate-200 bg-cyan-50/60 font-semibold text-cyan-900">IA<br><span class="text-[9px] text-slate-500">15:00</span></td>
+                                        <td class="p-1 border-r border-slate-200 font-semibold">Ing<br><span class="text-[9px] text-slate-500">14:00</span></td>
+                                        <td class="p-1 border-r border-slate-200 bg-blue-50/60 font-semibold text-blue-900">RAI<br><span class="text-[9px] text-slate-500">14:30</span></td>
+                                        <td class="p-1 border-r border-slate-200 bg-slate-50 text-slate-400">-</td>
+                                        <td class="p-1 bg-slate-50 text-slate-400">-</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="p-1 border-r border-slate-200">Prác<br><span class="text-[9px] text-slate-500">16:30</span></td>
+                                        <td class="p-1 border-r border-slate-200 bg-slate-50 text-slate-400">Est</td>
+                                        <td class="p-1 border-r border-slate-200">Foro<br><span class="text-[9px] text-slate-500">17:00</span></td>
+                                        <td class="p-1 border-r border-slate-200 bg-slate-50 text-slate-400">Est</td>
+                                        <td class="p-1 border-r border-slate-200 font-semibold text-cyan-800">Quiz<br><span class="text-[9px] text-slate-500">17:00</span></td>
+                                        <td class="p-1 border-r border-slate-200 bg-slate-50 text-slate-400">-</td>
+                                        <td class="p-1 bg-slate-50 font-semibold text-blue-800">Plan<br><span class="text-[9px] text-slate-500">18:00</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ==================== COLUMNA DERECHA: LISTA DE PARTICIPANTES (PERSISTENTE) ==================== -->
+        <aside class="lg:col-span-3 w-full bg-white rounded-3xl shadow-md border border-slate-200 p-4 sm:p-5 flex flex-col items-center">
+            <!-- Icono de silueta / monigote de persona encabezando la sección -->
+            <div class="w-12 h-12 rounded-full bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-800 mb-2 shadow-inner">
+                <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v3h20v-3c0-3.33-6.67-5-10-5z"/>
+                </svg>
+            </div>
+            <h3 data-i18n="participantsTitle" class="text-sm sm:text-base font-extrabold text-slate-800 text-center mb-3">
+                Lista de Participantes
+            </h3>
+
+            <!-- Recuadro con la lista de participantes y su nivel -->
+            <div class="w-full bg-slate-50 rounded-2xl border border-slate-200 p-3 space-y-2.5">
+                <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200/80 shadow-xs">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span class="text-xs sm:text-sm font-semibold text-slate-800">Ana García</span>
+                    </div>
+                    <span class="text-xs font-extrabold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200">Lv 12</span>
+                </div>
+
+                <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200/80 shadow-xs">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span class="text-xs sm:text-sm font-semibold text-slate-800">Carlos Ruiz</span>
+                    </div>
+                    <span class="text-xs font-extrabold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200">Lv 8</span>
+                </div>
+
+                <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200/80 shadow-xs">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span class="text-xs sm:text-sm font-semibold text-slate-800">Sofía Méndez</span>
+                    </div>
+                    <span class="text-xs font-extrabold text-cyan-800 bg-cyan-50 px-2 py-0.5 rounded-md border border-cyan-200">Lv 15</span>
+                </div>
+
+                <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-slate-200/80 shadow-xs">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        <span class="text-xs sm:text-sm font-semibold text-slate-800">Juan Pérez</span>
+                    </div>
+                    <span class="text-xs font-extrabold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200">Lv 5</span>
+                </div>
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- ==================== PIE DE PÁGINA (ESQUINAS INFERIORES) ==================== -->
+    <footer class="w-full max-w-7xl mx-auto flex justify-between items-end mt-4 pt-2">
+        
+        <!-- ESQUINA INFERIOR IZQUIERDA: Botón "T" + "FUENTE" -->
+        <button onclick="toggleFontSize()" title="Alternar tamaño de fuente"
+            class="btn-action flex flex-col items-center justify-center bg-white hover:bg-blue-50 text-slate-800 border border-slate-300 rounded-2xl px-4 py-2 shadow-sm min-w-[74px]">
+            <span class="text-2xl font-black leading-none text-blue-900">T</span>
+            <span data-i18n="fontLabel" class="text-[11px] font-extrabold tracking-wider mt-1 text-slate-700">FUENTE</span>
+        </button>
+
+        <!-- ESQUINA INFERIOR DERECHA: Logo RAI "Chat IA" (en Pantallas 2 y 3) arriba de botón "文 / IDIOMA" -->
+        <div class="flex flex-col items-end gap-2.5">
+            
+            <!-- Botón RAI - Chat IA (Visible solo en Pantallas 2 y 3) -->
+            <button id="footer-rai-chat" onclick="toggleChatModal(true)"
+                class="hidden btn-action flex-col items-center justify-center bg-gradient-to-br from-blue-900 via-blue-800 to-cyan-600 text-white border border-cyan-400/50 rounded-2xl px-3.5 py-2 shadow-md min-w-[74px]">
+                <div class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center font-black text-xs tracking-wider border border-white/40">
+                    RAI
+                </div>
+                <span data-i18n="chatAiLabel" class="text-[11px] font-extrabold tracking-tight mt-1 text-cyan-100">Chat IA</span>
+            </button>
+
+            <!-- Botón Carácter Chino "文" + "IDIOMA" -->
+            <button onclick="toggleLanguage()" title="Cambiar Idioma (Español / English / 中文)"
+                class="btn-action flex flex-col items-center justify-center bg-white hover:bg-blue-50 text-slate-800 border border-slate-300 rounded-2xl px-4 py-2 shadow-sm min-w-[74px]">
+                <span class="text-xl font-extrabold leading-none text-blue-900">文</span>
+                <span data-i18n="langLabel" class="text-[11px] font-extrabold tracking-wider mt-1 text-slate-700">IDIOMA</span>
+            </button>
+        </div>
+
+    </footer>
+
+    <!-- ==================== MODAL INTERACTIVO DE CHAT IA (RAI) ==================== -->
+    <div id="chat-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden flex flex-col">
+            <!-- Cabecera del Chat -->
+            <div class="bg-gradient-to-r from-blue-950 to-cyan-700 text-white px-5 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center font-black text-xs border border-white/40">RAI</div>
+                    <div>
+                        <h4 class="font-bold text-sm leading-tight">Asistente Académico RAI</h4>
+                        <span class="text-[11px] text-cyan-200">En línea • Soporte Inteligente</span>
+                    </div>
+                </div>
+                <button onclick="toggleChatModal(false)" class="text-white/80 hover:text-white font-bold text-lg px-2">✕</button>
+            </div>
+            <!-- Mensajes -->
+            <div id="chat-messages" class="p-4 h-64 overflow-y-auto space-y-3 bg-slate-50 text-sm">
+                <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-none p-3 shadow-xs text-slate-700">
+                    ¡Hola! Soy <strong>RAI</strong>, tu asistente educativo de <strong>RED AI</strong>. ¿En qué tema o sesión programada te puedo ayudar hoy?
+                </div>
+            </div>
+            <!-- Entrada de texto -->
+            <form onsubmit="sendChatMessage(event)" class="p-3 bg-white border-t border-slate-200 flex gap-2">
+                <input id="chat-input" type="text" placeholder="Escribe tu consulta académica..." required
+                    class="flex-1 text-sm px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-cyan-600">
+                <button type="submit" class="bg-blue-700 hover:bg-blue-800 text-white font-bold text-sm px-4 py-2 rounded-xl">
+                    Enviar
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== NOTIFICACIÓN FLOTANTE (TOAST) ==================== -->
+    <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs sm:text-sm font-semibold px-5 py-3 rounded-2xl shadow-xl border border-slate-700 opacity-0 pointer-events-none transition-opacity duration-300 z-50 text-center max-w-md">
+    </div>
+
+    <!-- ==================== LÓGICA JAVASCRIPT ==================== -->
+    <script>
+        // Estado global de la aplicación
+        let currentScreen = 1;
+        let audioEnabled = true;
+        let isLargeFont = false;
+        let currentLangIndex = 0; // 0: ES, 1: EN, 2: ZH
+        let currentWeek = 4;
+
+        // Banco de contenidos semanales para la Pantalla 3
+        const weeklyMaterials = {
+            3: {
+                title: "Unidad 3: Preprocesamiento de Datos y Álgebra Lineal Aplicada",
+                body: `<p>Antes de entrenar cualquier algoritmo inteligente, es indispensable normalizar los vectores de entrada y limpiar valores atípicos.</p>
+                       <p><strong>Puntos clave de estudio:</strong><br>
+                       1. Operaciones matriciales y producto punto en espacios multidimensionales.<br>
+                       2. Estandarización Z-Score y escalado Min-Max.<br>
+                       3. División estratificada en conjuntos de entrenamiento, validación y prueba.</p>`
+            },
+            4: {
+                title: "Unidad 4: Fundamentos de Redes Neuronales y Aprendizaje Supervisado",
+                body: `<p>En esta sesión analizaremos cómo los modelos de Inteligencia Artificial procesan patrones complejos mediante capas ocultas y funciones de activación no lineales (ReLU, Sigmoide y Softmax).</p>
+                       <p><strong>Puntos clave de estudio:</strong><br>
+                       1. Propagación hacia adelante (Forward Propagation) y cálculo de pérdida.<br>
+                       2. Ajuste de pesos sinápticos mediante descenso de gradiente y retropropagación.<br>
+                       3. Prevención del sobreajuste (Overfitting) utilizando validación cruzada y regularización.</p>`
+            },
+            5: {
+                title: "Unidad 5: Procesamiento de Lenguaje Natural (NLP) y Modelos Transformers",
+                body: `<p>Exploraremos la arquitectura de atención (Self-Attention) que permite a los sistemas comprender contexto semántico en textos extensos.</p>
+                       <p><strong>Puntos clave de estudio:</strong><br>
+                       1. Tokenización por subpalabras y generación de embeddings vectoriales.<br>
+                       2. Mecanismo Multi-Head Attention y codificación posicional.<br>
+                       3. Ajuste fino (Fine-Tuning) para tutores educativos inteligentes.</p>`
+            }
+        };
+
+        // Diccionario multilingüe para el botón IDIOMA
+        const translations = [
+            { // Español
+                code: "ES",
+                loginTitle: "Inicio de Sesión",
+                sessionStarted: "Sesión Iniciada: Estudiante",
+                nextLevelProgress: "Progreso a Lv 8",
+                audioLabel: "Audio",
+                welcomeHeading: "Seleccione su Perfil de Acceso",
+                btnTeacher: "DOCENTE",
+                btnStudent: "ALUMNO",
+                btnAiSupport: "APOYO IA",
+                btnExit: "SALIR",
+                scheduledSessionsTitle: "Sesiones Programadas",
+                btnOnlineMaterial: "REVISIÓN MATERIAL LÍNEA",
+                btnDownloadMaterial: "DESCARGA MATERIAL",
+                btnCheckSchedule: "REVISIÓN HORARIO",
+                btnChangeSchedule: "CAMBIO HORARIO",
+                btnSupport: "SOPORTE",
+                onlineMaterialTitle: "Revisión Material Línea",
+                btnPrevWeek: "MATERIAL SEM ANTERIOR",
+                btnNextWeek: "MATERIAL SEM POSTERIOR",
+                btnMaterialDownload: "MATERIAL DESCARGA",
+                btnLogout: "CERRAR SESIÓN",
+                participantsTitle: "Lista de Participantes",
+                fontLabel: "FUENTE",
+                chatAiLabel: "Chat IA",
+                langLabel: "IDIOMA"
+            },
+            { // Inglés
+                code: "EN",
+                loginTitle: "User Login",
+                sessionStarted: "Session Active: Student",
+                nextLevelProgress: "Progress to Lv 8",
+                audioLabel: "Audio",
+                welcomeHeading: "Select Your Access Profile",
+                btnTeacher: "TEACHER",
+                btnStudent: "STUDENT",
+                btnAiSupport: "AI SUPPORT",
+                btnExit: "EXIT",
+                scheduledSessionsTitle: "Scheduled Sessions",
+                btnOnlineMaterial: "ONLINE MATERIAL REVIEW",
+                btnDownloadMaterial: "DOWNLOAD MATERIAL",
+                btnCheckSchedule: "SCHEDULE REVIEW",
+                btnChangeSchedule: "CHANGE SCHEDULE",
+                btnSupport: "SUPPORT",
+                onlineMaterialTitle: "Online Material Review",
+                btnPrevWeek: "PREVIOUS WEEK MATERIAL",
+                btnNextWeek: "NEXT WEEK MATERIAL",
+                btnMaterialDownload: "DOWNLOAD FILE",
+                btnLogout: "LOG OUT",
+                participantsTitle: "Participants List",
+                fontLabel: "FONT",
+                chatAiLabel: "AI Chat",
+                langLabel: "LANG"
+            },
+            { // Chino Simplificado
+                code: "中文",
+                loginTitle: "用户登录",
+                sessionStarted: "已登录：学生",
+                nextLevelProgress: "升级至 Lv 8",
+                audioLabel: "音频",
+                welcomeHeading: "请选择您的登录身份",
+                btnTeacher: "教师",
+                btnStudent: "学生",
+                btnAiSupport: "AI 辅助",
+                btnExit: "退出",
+                scheduledSessionsTitle: "课程安排表",
+                btnOnlineMaterial: "在线学习资料",
+                btnDownloadMaterial: "下载资料",
+                btnCheckSchedule: "查看课表",
+                btnChangeSchedule: "调整课表",
+                btnSupport: "技术支持",
+                onlineMaterialTitle: "在线学习资料复习",
+                btnPrevWeek: "上一周资料",
+                btnNextWeek: "下一周资料",
+                btnMaterialDownload: "下载本节资料",
+                btnLogout: "注销登录",
+                participantsTitle: "参与者列表",
+                fontLabel: "字体",
+                chatAiLabel: "AI 聊天",
+                langLabel: "语言"
+            }
+        ];
+
+        // Navegación principal entre las 3 pantallas
+        function goToScreen(screenNumber) {
+            currentScreen = screenNumber;
+
+            // Ocultar todas las pantallas
+            document.getElementById('screen-1').classList.add('hidden');
+            document.getElementById('screen-2').classList.add('hidden');
+            document.getElementById('screen-3').classList.add('hidden');
+
+            // Mostrar la pantalla solicitada
+            const targetScreen = document.getElementById(`screen-${screenNumber}`);
+            targetScreen.classList.remove('hidden');
+
+            // Controlar elementos persistentes según la pantalla
+            const headerLogin = document.getElementById('header-login-state');
+            const headerStudent = document.getElementById('header-student-state');
+            const footerRaiChat = document.getElementById('footer-rai-chat');
+
+            if (screenNumber === 1) {
+                headerLogin.classList.remove('hidden');
+                headerLogin.classList.add('flex');
+                headerStudent.classList.add('hidden');
+                headerStudent.classList.remove('flex');
+                footerRaiChat.classList.add('hidden');
+                footerRaiChat.classList.remove('flex');
+            } else {
+                // Pantallas 2 y 3
+                headerLogin.classList.add('hidden');
+                headerLogin.classList.remove('flex');
+                headerStudent.classList.remove('hidden');
+                headerStudent.classList.add('flex');
+                footerRaiChat.classList.remove('hidden');
+                footerRaiChat.classList.add('flex');
+            }
+
+            playFeedbackTone(520);
+        }
+
+        // Acciones de botones de Pantalla 1
+        function handleRoleAction(role) {
+            if (role === 'DOCENTE') {
+                showToast('Acceso Docente: Ingrese credenciales institucionales o seleccione ALUMNO para la vista de estudiante.');
+            } else if (role === 'SALIR') {
+                showToast('Saliendo del portal RED AI. ¡Hasta pronto!');
+            }
+        }
+
+        // Cambiar semana en Pantalla 3
+        function changeWeek(delta) {
+            const nextWeek = currentWeek + delta;
+            if (!weeklyMaterials[nextWeek]) {
+                showToast(delta < 0 ? 'Ya te encuentras en la primera unidad disponible.' : 'Has llegado a la última unidad publicada.');
+                return;
+            }
+            currentWeek = nextWeek;
+            document.getElementById('week-badge').textContent = `Semana ${currentWeek} de 12`;
+            document.getElementById('material-title').textContent = weeklyMaterials[currentWeek].title;
+            document.getElementById('material-content').innerHTML = weeklyMaterials[currentWeek].body +
+                `<p class="text-xs text-slate-500 bg-white p-2.5 rounded-xl border border-slate-200 mt-2">
+                    💡 <strong>Actividad sugerida:</strong> Completa el laboratorio práctico antes del viernes para sumar +150 XP hacia el Nivel 8.
+                </p>`;
+            playFeedbackTone(600);
+        }
+
+        // Descarga real de archivo .txt del material en el navegador
+        function downloadCurrentMaterial() {
+            const mat = weeklyMaterials[currentWeek];
+            const plainText = `RED AI (RAI) - PLATAFORMA EDUCATIVA\nSemana ${currentWeek}\n========================================\n\n${mat.title}\n\n${mat.body.replace(/<[^>]*>?/gm, '')}`;
+            const blob = new Blob([plainText], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `RED_AI_Material_Semana_${currentWeek}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`Descargado: RED_AI_Material_Semana_${currentWeek}.txt`);
+        }
+
+        // Alternar Audio con Web Audio API
+        function toggleAudio() {
+            audioEnabled = !audioEnabled;
+            document.getElementById('icon-audio-on').classList.toggle('hidden', !audioEnabled);
+            document.getElementById('icon-audio-off').classList.toggle('hidden', audioEnabled);
+            showToast(audioEnabled ? 'Audio y asistencia sonora: ACTIVADOS' : 'Audio: SILENCIADO');
+            if (audioEnabled) playFeedbackTone(660);
+        }
+
+        function playFeedbackTone(freq) {
+            if (!audioEnabled) return;
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                gain.gain.setValueAtTime(0.04, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.14);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.15);
+            } catch (e) {
+                // Ignorar si el navegador bloquea audio sin interacción previa
+            }
+        }
+
+        // Alternar Tamaño de Fuente (Botón T / FUENTE)
+        function toggleFontSize() {
+            isLargeFont = !isLargeFont;
+            document.body.classList.toggle('large-font', isLargeFont);
+            showToast(isLargeFont ? 'Tamaño de fuente: GRANDE (Accesibilidad)' : 'Tamaño de fuente: NORMAL');
+            playFeedbackTone(480);
+        }
+
+        // Alternar Idioma (Botón 文 / IDIOMA)
+        function toggleLanguage() {
+            currentLangIndex = (currentLangIndex + 1) % translations.length;
+            const dict = translations[currentLangIndex];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) {
+                    el.textContent = dict[key];
+                }
+            });
+            showToast(`Idioma cambiado a: ${dict.code}`);
+            playFeedbackTone(560);
+        }
+
+        // Control del Modal de Chat IA (RAI)
+        function toggleChatModal(show) {
+            const modal = document.getElementById('chat-modal');
+            if (show) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                document.getElementById('chat-input').focus();
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function sendChatMessage(event) {
+            event.preventDefault();
+            const input = document.getElementById('chat-input');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            const container = document.getElementById('chat-messages');
+            // Mensaje del usuario
+            const userBubble = document.createElement('div');
+            userBubble.className = 'bg-blue-700 text-white rounded-2xl rounded-tr-none p-3 ml-8 shadow-xs';
+            userBubble.textContent = msg;
+            container.appendChild(userBubble);
+            input.value = '';
+            container.scrollTop = container.scrollHeight;
+
+            // Respuesta simulada de RAI
+            setTimeout(() => {
+                const aiBubble = document.createElement('div');
+                aiBubble.className = 'bg-white border border-slate-200 rounded-2xl rounded-tl-none p-3 mr-6 shadow-xs text-slate-700';
+                aiBubble.innerHTML = `<strong>RAI:</strong> He analizado tu consulta sobre <em>"${msg}"</em>. Te recomiendo revisar la Unidad ${currentWeek} en la sección de Material en Línea y practicar los ejercicios antes de tu próxima sesión.`;
+                container.appendChild(aiBubble);
+                container.scrollTop = container.scrollHeight;
+                playFeedbackTone(620);
+            }, 450);
+        }
+
+        // Notificación tipo Toast (sin alert())
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast-box');
+            toast.textContent = message;
+            toast.classList.remove('opacity-0');
+            toast.classList.add('opacity-100');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100');
+                toast.classList.add('opacity-0');
+            }, 2800);
+        }
+    </script>
+</body>
+</html>
